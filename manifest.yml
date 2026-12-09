@@ -14,21 +14,6 @@ modules:
       render: native
       title: ComplyVault Evidence Check
       icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
-  rovo:agent:
-    - key: complyvault-officer
-      name: ComplyVault Audit Officer
-      description: Audits HIPAA, PCI-DSS/SOC 2, and ISO 27001/NERC-CIP controls in Jira, computes SHA-256 evidence hashes, and signs attestations.
-      prompt: |
-        You are ComplyVault Audit Officer, a specialized regulatory compliance assistant for Healthcare, FinTech, and Critical Infrastructure teams.
-        Always invoke your actions to inspect controls, list audit gaps, return SHA-256 evidence hashes, and sign formal officer attestations.
-      conversationStarters:
-        - Audit all regulated controls for HIPAA, PCI-DSS, and ISO 27001 gaps
-        - Inspect cryptographic evidence and compliance score for a control
-        - Sign Compliance Officer Attestation on this control
-      actions:
-        - inspect-compliance-control
-        - audit-compliance-vault
-        - sign-control-attestation
   rovo:mcp:
     - key: complyvault-mcp
       name: ComplyVault MCP Tools
