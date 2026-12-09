@@ -1,0 +1,115 @@
+modules:
+  jira:globalPage:
+    - key: jira-global-page
+      resource: main-ui-kit/entry
+      resolver:
+        function: resolver
+      render: native
+      title: ComplyVault Audit Vault
+  jira:issuePanel:
+    - key: jira-issue-panel
+      resource: main-ui-kit/entry-2
+      resolver:
+        function: resolver-2
+      render: native
+      title: ComplyVault Evidence Check
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  rovo:agent:
+    - key: complyvault-officer
+      name: ComplyVault Audit Officer
+      description: Audits HIPAA, PCI-DSS/SOC 2, and ISO 27001/NERC-CIP controls in Jira, computes SHA-256 evidence hashes, and signs attestations.
+      prompt: |
+        You are ComplyVault Audit Officer, a specialized regulatory compliance assistant for Healthcare, FinTech, and Critical Infrastructure teams.
+        Always invoke your actions to inspect controls, list audit gaps, return SHA-256 evidence hashes, and sign formal officer attestations.
+      conversationStarters:
+        - Audit all regulated controls for HIPAA, PCI-DSS, and ISO 27001 gaps
+        - Inspect cryptographic evidence and compliance score for a control
+        - Sign Compliance Officer Attestation on this control
+      actions:
+        - inspect-compliance-control
+        - audit-compliance-vault
+        - sign-control-attestation
+  rovo:mcp:
+    - key: complyvault-mcp
+      name: ComplyVault MCP Tools
+      tools:
+        - inspect-compliance-control
+        - audit-compliance-vault
+  action:
+    - key: inspect-compliance-control
+      name: Inspect Compliance Control
+      function: rovo-inspect
+      actionVerb: GET
+      description: Evaluates a regulated Jira control across 6 evidence checks and generates a SHA-256 evidence fingerprint.
+      inputs:
+        issueKey:
+          title: Issue Key
+          type: string
+          required: true
+          description: Jira issue key such as COMP-1.
+    - key: audit-compliance-vault
+      name: Audit Compliance Vault
+      function: rovo-vault
+      actionVerb: GET
+      description: Audits regulated controls across HIPAA, PCI-DSS/SOC 2, and ISO 27001 and returns open audit gaps.
+      inputs:
+        projectKey:
+          title: Project Key
+          type: string
+          required: false
+          description: Optional Jira project key to filter by.
+    - key: sign-control-attestation
+      name: Sign Control Attestation
+      function: rovo-attest
+      actionVerb: CREATE
+      description: Signs a formal Compliance Officer Attestation or Audit Gap flag with SHA-256 evidence hash on a Jira control.
+      inputs:
+        issueKey:
+          title: Issue Key
+          type: string
+          required: true
+          description: Jira issue key such as COMP-1.
+        actionType:
+          title: Action Type
+          type: string
+          required: false
+          description: Either ATTEST or GAP.
+  function:
+    - key: resolver
+      handler: jira-global-page.handler
+    - key: resolver-2
+      handler: jira-issue-panel.handler
+    - key: rovo-inspect
+      handler: rovo-handlers.inspectControlAction
+    - key: rovo-vault
+      handler: rovo-handlers.auditComplianceVaultAction
+    - key: rovo-attest
+      handler: rovo-handlers.attestControlAction
+resources:
+  - key: main-ui-kit
+    path: src/frontend/main-ui-kit
+    entry:
+      entry: jira-global-page.jsx
+      entry-2: jira-issue-panel.jsx
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:jira-user
+    - read:space:confluence
+    - write:page:confluence
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/669a78d6-0087-4ba7-a440-5eb91b1fb306
+  rovo:
+    tag: cmpvault
+    description: Regulated industry audit evidence vault (HIPAA, PCI-DSS/SOC 2, ISO 27001) with SHA-256 attestations.
+    keywords:
+      - compliance
+      - hipaa
+      - soc2
+      - audit
+      - iso27001
